@@ -1,0 +1,617 @@
+以下是您所需的“阅读海报生成器”的HTML代码。用户输入摘录后，可生成3：4比例的阅读海报，并保存到手机。
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>84号书店 | 阅读海报生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #f3efe6;
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans', 'Helvetica Neue', sans-serif;
+            padding: 1.5rem 1rem 2.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 主卡片容器 */
+        .app-container {
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+            background: #fffef7;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            padding: 1.8rem 1.5rem 2rem;
+            transition: all 0.2s ease;
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            letter-spacing: 2px;
+            color: #3b2a1f;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header h1 span {
+            background: #e7d9c5;
+            padding: 0 12px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: normal;
+            color: #5c3e1f;
+        }
+        .sub {
+            color: #8b7a66;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            border-top: 1px solid #efe3d2;
+            display: inline-block;
+            padding-top: 6px;
+        }
+
+        /* 输入区 */
+        .input-section {
+            margin-bottom: 2rem;
+        }
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+            color: #4a3624;
+        }
+        .input-label span:first-child {
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+        .input-label .hint {
+            font-size: 0.7rem;
+            color: #b47c48;
+            background: #fbf5ea;
+            padding: 0.2rem 0.6rem;
+            border-radius: 40px;
+        }
+        textarea {
+            width: 100%;
+            border: 1px solid #e2d4c4;
+            border-radius: 24px;
+            padding: 1rem 1.2rem;
+            font-size: 1rem;
+            font-family: inherit;
+            line-height: 1.5;
+            background: #fefcf8;
+            resize: vertical;
+            transition: 0.2s;
+            color: #2d241a;
+            outline: none;
+        }
+        textarea:focus {
+            border-color: #c7a86b;
+            box-shadow: 0 0 0 3px rgba(199, 168, 107, 0.2);
+        }
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            background: #e7d9c5;
+            border: none;
+            padding: 0.8rem 0;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #4a3624;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            text-align: center;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .btn-primary {
+            background: #b87c4e;
+            color: white;
+            box-shadow: 0 4px 8px rgba(184, 124, 78, 0.2);
+        }
+        .btn-primary:active {
+            background: #9b623b;
+            transform: scale(0.97);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #d6c5b2;
+            color: #7b623c;
+        }
+        .btn-outline:active {
+            background: #f5ede2;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        /* 海报预览区 */
+        .poster-preview {
+            margin: 1.5rem 0 1rem;
+            text-align: center;
+        }
+        .preview-title {
+            font-size: 0.8rem;
+            color: #ab8b64;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .preview-title::before, .preview-title::after {
+            content: "";
+            width: 30px;
+            height: 1px;
+            background: #e2cfb7;
+            display: inline-block;
+        }
+        .canvas-wrapper {
+            display: flex;
+            justify-content: center;
+            border-radius: 24px;
+            background: #f0e9dd;
+            padding: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+            display: block;
+            object-fit: contain;
+            background: #fff4e8;
+            cursor: pointer;
+        }
+        .save-tip {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 12px;
+            color: #bb9a73;
+            background: #fcf8f0;
+            display: inline-block;
+            width: auto;
+            padding: 5px 12px;
+            border-radius: 60px;
+        }
+        .footer-note {
+            margin-top: 1.8rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #bc9a73;
+            border-top: 1px dashed #eddccb;
+            padding-top: 1rem;
+        }
+        @media (max-width: 550px) {
+            .app-container {
+                padding: 1.2rem;
+            }
+            .btn {
+                padding: 0.7rem 0;
+            }
+            .header h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>📖 84号书店 <span>阅读·拾光</span></h1>
+        <div class="sub">为每一段摘录，定制文艺海报</div>
+    </div>
+
+    <div class="input-section">
+        <div class="input-label">
+            <span>✍️ 摘录内容</span>
+            <span class="hint">建议100~180字内，排版更美</span>
+        </div>
+        <textarea id="quoteInput" rows="3" placeholder="例如：&quot;我们读书，而后知道自己并不孤单。&quot;&#10;—— 来自某本书的感动瞬间，让文字与书店记忆共振..."></textarea>
+        <div class="button-group">
+            <button class="btn btn-primary" id="generateBtn">✨ 生成海报</button>
+            <button class="btn btn-outline" id="saveBtn">📱 保存图片</button>
+        </div>
+    </div>
+
+    <div class="poster-preview">
+        <div class="preview-title"> 海报预览 · 3:4 文艺画幅 </div>
+        <div class="canvas-wrapper">
+            <canvas id="posterCanvas" width="600" height="800" style="width:100%; height:auto; max-width:450px; aspect-ratio:3/4"></canvas>
+        </div>
+        <div class="save-tip">
+            💡 点击「保存图片」即可下载至手机相册 | 长按预览图也可保存
+        </div>
+    </div>
+    <div class="footer-note">
+        “84号书店” 灵感永存 · 每一份摘录都是星光
+    </div>
+</div>
+
+<script>
+    (function() {
+        // canvas 元素及上下文
+        const canvas = document.getElementById('posterCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 固定画布尺寸 600*800 (3:4)
+        const CANVAS_W = 600;
+        const CANVAS_H = 800;
+        canvas.width = CANVAS_W;
+        canvas.height = CANVAS_H;
+        
+        // 固定元素 : “84号书店”字样必须出现 (多次绘制确保)
+        // 设计参数
+        const PADDING = 28;          // 左右内边距
+        const TEXT_AREA_X = PADDING;
+        const TEXT_AREA_WIDTH = CANVAS_W - PADDING * 2;  // 544px
+        
+        // 顶部区域(书店标识区域)
+        const TITLE_Y_START = 46;      // “84号书店”顶部Y坐标
+        // 底部装饰区域起始 (避免文字覆盖)
+        const BOTTOM_BAR_Y = CANVAS_H - 74;   // 底部装饰保留区，文字绘制上限至此
+        
+        // 摘录文本绘制起始Y (固定logo + 装饰线之后)
+        let QUOTE_START_Y = 128;       // 动态根据内容微调 但固定起始
+        
+        // 最大文本绘制区域 (Y范围: QUOTE_START_Y 到 BOTTOM_BAR_Y - 14)
+        const MAX_TEXT_Y_LIMIT = BOTTOM_BAR_Y - 18;  // 底部留白装饰边界
+        
+        // 文本样式
+        const BASE_FONT_SIZE = 18;
+        const LINE_HEIGHT_RATIO = 1.65;  // 行高倍率
+        const PARAGRAPH_SPACING = 10;     // 段落间距(px)
+        
+        // 默认示例摘录（文艺氛围）
+        const DEFAULT_QUOTE = `阅读是一座随身携带的避难所。\n\n那些被书籍浸润的时光，终会在生命里发出柔和的光。我们在字句之间旅行，遇见千百种人生，也找到隐秘的自己。\n\n—— 84号书店 · 冬日书单`;
+        
+        // 获取DOM元素
+        const textarea = document.getElementById('quoteInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        
+        // 设置初始文本域示例
+        textarea.value = DEFAULT_QUOTE;
+        
+        // ---------- 辅助函数: 文本自动换行 (按字符精确换行, 支持中英混排) ----------
+        /**
+         * 根据给定宽度和上下文, 将一段文字分割为多行
+         * @param {string} text 原始文本
+         * @param {number} maxWidth 最大宽度
+         * @param {number} fontSize 字体大小
+         * @returns {Array<string>} 行数组
+         */
+        function wrapTextToLines(text, maxWidth, fontSize) {
+            if (!text) return [];
+            // 设置临时测量字体
+            ctx.save();
+            ctx.font = `${fontSize}px "Georgia", "Times New Roman", "宋体", "SimHei", "Noto Serif SC", serif`;
+            const words = text.split('');
+            const lines = [];
+            let currentLine = '';
+            
+            for (let i = 0; i < words.length; i++) {
+                const char = words[i];
+                const testLine = currentLine + char;
+                const metrics = ctx.measureText(testLine);
+                const testWidth = metrics.width;
+                if (testWidth > maxWidth && currentLine.length > 0) {
+                    lines.push(currentLine);
+                    currentLine = char;
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            if (currentLine) {
+                lines.push(currentLine);
+            }
+            ctx.restore();
+            return lines;
+        }
+        
+        /**
+         * 绘制带段落和自动换行的摘录文本，支持超出截断 + 省略号 (...)
+         * @param {string} fullText 完整摘录 (可能包含换行符\n)
+         * @param {number} startX 起始X
+         * @param {number} startY 起始Y坐标
+         * @param {number} maxWidth 每行最大宽度
+         * @param {number} maxY 绘制区域限制Y轴最大值
+         * @returns {number} 最后一行绘制结束的Y坐标 (用于调试/后续装饰)
+         */
+        function drawFormattedText(fullText, startX, startY, maxWidth, maxY) {
+            if (!fullText.trim()) {
+                // 如果没有文本则绘制提示斜体
+                ctx.font = `italic 16px "Georgia", serif`;
+                ctx.fillStyle = "#b87c5a";
+                ctx.fillText("✨ 写下你的阅读摘录 ✨", startX, startY);
+                return startY + 30;
+            }
+            
+            // 分割段落 (按\n分行，保留多个空段落仅增加间距)
+            const paragraphs = fullText.split(/\r?\n/);
+            // 设置绘制字体
+            const fontSize = BASE_FONT_SIZE;
+            const lineHeight = fontSize * LINE_HEIGHT_RATIO;
+            ctx.font = `${fontSize}px "Georgia", "Times New Roman", "Noto Serif SC", "宋体", serif`;
+            ctx.fillStyle = "#2e241d";
+            ctx.shadowBlur = 0; // 保持文本清晰
+            
+            let currentY = startY;
+            let isTruncated = false;  // 是否截断标志
+            
+            // 循环每个段落
+            for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
+                let paragraph = paragraphs[pIdx];
+                // 如果是空段落, 只增加一个空行距离
+                if (paragraph === "") {
+                    currentY += lineHeight * 0.6;
+                    if (currentY > maxY) break;
+                    continue;
+                }
+                
+                // 将当前段落文本按最大宽度换行
+                const lines = wrapTextToLines(paragraph, maxWidth, fontSize);
+                
+                for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+                    const line = lines[lineIdx];
+                    // 检查是否超出最大边界 (超出则不绘制并标记截断)
+                    if (currentY + lineHeight > maxY) {
+                        // 如果没有绘制任何一行至少绘制省略号
+                        if (lineIdx === 0 && pIdx === 0 && currentY === startY) {
+                            // 空间严重不足，绘制提示
+                            ctx.fillStyle = "#a07e5c";
+                            ctx.font = `14px system-ui`;
+                            ctx.fillText("📖 摘录略长，可精简文字再生成~", startX, startY);
+                        } else {
+                            // 在上一行末尾补加省略号体现截断 (最后一行的位置)
+                            // 绘制 ... 标记
+                            ctx.font = `${fontSize}px "Georgia", serif`;
+                            ctx.fillStyle = "#8f6f4b";
+                            const ellipsis = "...";
+                            const lastLineY = currentY;
+                            if (lastLineY + lineHeight <= maxY + 12) {
+                                ctx.fillText(ellipsis, startX, currentY);
+                            } else {
+                                // 略微向上绘制省略号
+                                ctx.fillText(ellipsis, startX, currentY - lineHeight);
+                            }
+                        }
+                        isTruncated = true;
+                        break; // 跳出循环，不再绘制剩余任何行
+                    }
+                    // 绘制这一行
+                    ctx.fillText(line, startX, currentY);
+                    currentY += lineHeight;
+                }
+                if (isTruncated) break;
+                // 段落之间增加间距 (非最后一段)
+                if (pIdx !== paragraphs.length - 1 && !isTruncated) {
+                    currentY += PARAGRAPH_SPACING;
+                    if (currentY > maxY) {
+                        // 如果段落间距导致超出，不再继续且不用额外处理
+                        break;
+                    }
+                }
+            }
+            
+            // 如果被截断，可返回Y位置加一点点提示
+            if (isTruncated && (currentY + 16) < maxY) {
+                ctx.font = `12px system-ui`;
+                ctx.fillStyle = "#b28b65";
+                ctx.fillText("⸻ 摘录过长，已自动精简展示 ⸻", startX, maxY - 6);
+            }
+            return currentY;
+        }
+        
+        // ---------- 绘制完整海报 (核心) ----------
+        function drawPoster(quoteText) {
+            if (!quoteText) quoteText = " ";  // 防止为空
+            
+            // 1. 清空canvas并设置背景 (温暖书香风格)
+            // 圆角矩形背景 + 暖色渐变
+            const gradient = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+            gradient.addColorStop(0, '#fff6ed');
+            gradient.addColorStop(1, '#f9efdf');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+            
+            // 增加细腻噪点质感 (非常轻微)
+            ctx.fillStyle = "#e7d8c1";
+            ctx.globalAlpha = 0.08;
+            for (let i = 0; i < 320; i++) {
+                ctx.fillRect(Math.random() * CANVAS_W, Math.random() * CANVAS_H, 1.2, 1.2);
+            }
+            ctx.globalAlpha = 1.0;
+            
+            // 绘制装饰边框 (复古细线)
+            ctx.strokeStyle = "#decbae";
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(12, 12, CANVAS_W - 24, CANVAS_H - 24);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = "#f3e2ce";
+            ctx.strokeRect(16, 16, CANVAS_W - 32, CANVAS_H - 32);
+            
+            // 2. 固定元素: "84号书店" 大标题 + 书店印记 (必须包含)
+            // 手绘印章风格
+            ctx.font = `500 34px "Times New Roman", "Georgia", "Noto Serif SC", serif`;
+            ctx.fillStyle = "#714623";
+            ctx.shadowColor = "rgba(0,0,0,0.05)";
+            ctx.shadowBlur = 2;
+            ctx.fillText("84号书店", CANVAS_W/2 - ctx.measureText("84号书店").width/2, TITLE_Y_START);
+            // 添加书店副标装饰
+            ctx.font = `12px system-ui`;
+            ctx.fillStyle = "#b48244";
+            ctx.fillText("✦ No.84 Bookstore ✦", CANVAS_W/2 - 70, TITLE_Y_START + 28);
+            
+            // 手工感分隔线 (装饰)
+            ctx.beginPath();
+            ctx.moveTo(PADDING + 20, TITLE_Y_START + 46);
+            ctx.lineTo(CANVAS_W - PADDING - 20, TITLE_Y_START + 46);
+            ctx.strokeStyle = "#dbc8ad";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            // 细点缀小圆点
+            ctx.fillStyle = "#cbaa7a";
+            ctx.beginPath();
+            ctx.arc(CANVAS_W/2, TITLE_Y_START + 46, 3, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // 左侧装饰书本icon模拟 (简单的书脊纹)
+            ctx.beginPath();
+            ctx.fillStyle = "#eddac2";
+            for (let i = 0; i < 3; i++) {
+                ctx.fillRect(PADDING-8, TITLE_Y_START + 10 + i*12, 5, 8);
+                ctx.fillRect(CANVAS_W - PADDING + 3, TITLE_Y_START + 10 + i*12, 5, 8);
+            }
+            
+            // 重置阴影
+            ctx.shadowBlur = 0;
+            
+            // 3. 绘制引号装饰 (文艺前导)
+            ctx.font = `42px "Georgia", serif`;
+            ctx.fillStyle = "#dbbc95";
+            ctx.fillText("“", TEXT_AREA_X - 2, QUOTE_START_Y - 8);
+            ctx.font = `42px "Georgia", serif`;
+            ctx.fillStyle = "#dbbc95";
+            ctx.fillText("”", CANVAS_W - PADDING - 28, MAX_TEXT_Y_LIMIT - 12);
+            
+            // 4. 绘制摘录文本区域 (重点)
+            // 重置font设定交给drawFormattedText内部
+            const finalY = drawFormattedText(
+                quoteText.trim(),
+                TEXT_AREA_X,
+                QUOTE_START_Y,
+                TEXT_AREA_WIDTH,
+                MAX_TEXT_Y_LIMIT
+            );
+            
+            // 5. 底部固定元素: 再次显示“84号书店” 印章 + 书店箴言 (强化固定元素)
+            ctx.font = `500 13px system-ui`;
+            ctx.fillStyle = "#8f6d48";
+            ctx.fillText("84号书店 · 静心阅读", CANVAS_W/2 - 80, BOTTOM_BAR_Y + 8);
+            ctx.font = `italic 11px system-ui`;
+            ctx.fillStyle = "#a8865d";
+            ctx.fillText("“每本书都是一个世界”", CANVAS_W/2 - 68, BOTTOM_BAR_Y + 28);
+            
+            // 左下角精致小标记
+            ctx.font = `9px monospace`;
+            ctx.fillStyle = "#cdb185";
+            ctx.fillText("✦ 摘录即光 ✦", PADDING+8, CANVAS_H - 18);
+            
+            // 增加日期装饰（可选，加强设计感）
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()}`;
+            ctx.font = `9px system-ui`;
+            ctx.fillStyle = "#c0a074";
+            ctx.fillText(dateStr, CANVAS_W - PADDING - 40, CANVAS_H - 18);
+            
+            // 额外装饰微小的书本小图案
+            ctx.fillStyle = "#e1caad";
+            for (let b=0; b<4; b++) {
+                ctx.fillRect(CANVAS_W - PADDING - 12 + b*3, CANVAS_H - 32, 2, 6);
+                ctx.fillRect(PADDING + 5 + b*3, CANVAS_H - 32, 2, 6);
+            }
+            
+            // 最终确保"84号书店"字样出现在画布多个位置 (主标题和底部已经两次) 满足固定元素需求
+            // 增加右上方小标84号 (安全)
+            ctx.font = `bold 11px system-ui`;
+            ctx.fillStyle = "#b88c57";
+            ctx.fillText("📖 84号·藏书记", CANVAS_W - 102, TITLE_Y_START + 4);
+        }
+        
+        // ---------- 生成海报(基于textarea) ----------
+        function generatePosterFromInput() {
+            let userQuote = textarea.value;
+            if (!userQuote || userQuote.trim() === "") {
+                userQuote = "“阅读是将孤独锻造成星辰的旅程。”\n\n愿你在书页间，拾获静谧与力量。";
+                textarea.value = userQuote;
+            }
+            drawPoster(userQuote);
+        }
+        
+        // ---------- 保存图片到本地/手机相册 ----------
+        function savePosterAsImage() {
+            try {
+                // 确保画布里是最新内容 (以防万一重新触发一次生成，但为了最新数据)
+                // 但最好基于当前显示，直接保存
+                const dataURL = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                const timestamp = new Date().getTime();
+                link.download = `84haoshudian_poster_${timestamp}.png`;
+                link.href = dataURL;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                // 移动端fallback提示（有些移动浏览器不支持自动下载则显示提示）
+                setTimeout(() => {
+                    alert("✅ 海报已保存至相册/文件夹~\n如果未响应，可长按预览图保存");
+                }, 200);
+            } catch (err) {
+                console.error("保存失败: ", err);
+                alert("保存失败, 可尝试长按海报图片手动保存");
+            }
+        }
+        
+        // ---------- 页面初始化事件绑定 和 默认绘制 ----------
+        function init() {
+            // 初始绘制默认摘录
+            drawPoster(DEFAULT_QUOTE);
+            
+            // 绑定生成按钮
+            generateBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                generatePosterFromInput();
+            });
+            
+            // 绑定保存按钮
+            saveBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                savePosterAsImage();
+            });
+            
+            // 移动端优化：双击/长按canvas已经可以保存，但是提供手动保存按钮更佳
+            // 文本域手动实时提示无自动，只点按钮生成，符合预期
+            // 监听textarea默认支持键盘，添加一个轻柔的聚焦效果无干扰
+            // 针对输入过长提醒功能可在生成时绘制截断自动省略，已经在drawFormattedText里做
+            // 确保窗口自适应canvas显示，无额外操作
+        }
+        
+        // 运行
+        init();
+        
+        // 增加resize时没有任何渲染影响，但保证canvas物理像素不变（无需操作）
+        // 可选: 如果手机端横屏不做特殊处理，画板本身比例独立稳定
+    })();
+</script>
+</body>
+</html>
+```
